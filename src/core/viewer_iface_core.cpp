@@ -40,3 +40,23 @@ void renderRoomDetails(int floor, int room,
         cout << getEntityName(roomEntities[floor][room][i]) << endl;
     }
 }
+void renderAsciiBuilding(int playerFloor, int playerRoom)
+{
+    cout << "\t\t------BUILDING MAP------" << endl;
+    for (int floors = 0; floors < NUM_FLOORS; floors++)
+    {
+        cout << "Floor " << floors + 1 << ": ";
+        for (int rooms = 0; rooms < ROOMS_PER_FLOOR; rooms++)
+        {
+            if (floors == playerFloor && rooms == playerRoom)
+            {
+                cout << "[YOU] ";
+            }
+            else
+            {
+                cout << rooms + 1 << " ";
+            }
+        }
+        cout << endl;
+    }
+}
