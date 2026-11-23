@@ -60,3 +60,36 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
         cout << endl;
     }
 }
+void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES])
+{
+    const char* objectiveNames[NUM_OBJECTIVES] = {
+        "Master Key",
+        "Clue 4",
+        "Clue 2",
+        "Clue 7",
+        "Cabinet Unlocked",
+        "Train Key",
+        "Fuse Collected",
+        "Fuse Installed",
+        "Lift Pass",
+        "Lift 2 Active",
+        "Passenger Rescued",
+        "Cat Carrier",
+        "Cat Secured",
+        "Train Prepared",
+        "Mission Won",
+        "Mission Failed"
+    };
+    cout << "\t\t------MISSION OBJECTIVES------" << endl;
+    for (int i = 0; i < NUM_OBJECTIVES; i++)
+    {
+        if (objectives[i])
+        {
+            cout << objectiveNames[i] << " [DONE]" << endl;
+        }
+        else
+        {
+            cout << objectiveNames[i] << " [PENDING]" << endl;
+        }
+    }
+}
