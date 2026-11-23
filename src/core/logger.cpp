@@ -49,4 +49,44 @@ void writeGameSummaryReport(const char* filename,
         file << "\nRESULT: FAILURE" << endl;
     }
     file.close();
-}     
+}  
+bool saveGameStateToFile(const char* filename,
+                         int playerFloor, int playerRoom,
+                         int energy, int time, int score,
+                         const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
+                         const bool objectives[NUM_OBJECTIVES], int emergencyTripsLeft,
+                         const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                         const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]){
+ofstream file;
+file.open(filename);
+
+if (!file.is_open())
+{
+    cout << "Error: Could not open save file.\n";
+    return false;
+}
+file << playerFloor << endl;
+file << playerRoom << endl;
+file << energy << endl;
+file << time << endl;
+file << score << endl;
+file << inventoryCount << endl;
+for(int i =0; i < inventoryCount; i++){
+    file<<inventory[i]<<" ";
+}
+file<<endl;
+for (int i = 0; i < NUM_OBJECTIVES; i++)
+{
+    file << objectives[i] << " ";
+}
+file << endl;
+file << emergencyTripsLeft << endl;
+for (int floors = 0; floors < NUM_FLOORS; floors++)
+{
+    for (int rooms = 0; rooms < ROOMS_PER_FLOOR; rooms++)
+    {
+        file << entityCounts[floors][rooms] << " ";
+    }
+    file << endl;
+}
+                         }
