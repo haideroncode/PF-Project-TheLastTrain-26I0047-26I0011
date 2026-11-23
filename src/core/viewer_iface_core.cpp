@@ -23,3 +23,20 @@ void renderDashboard(int playerFloor, int playerRoom, int energy, int time, int 
     }
     cout << endl;
 }
+void renderRoomDetails(int floor, int room,
+                       const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                       int entityCount)
+{
+    cout << "\t\t------ROOM DETAILS------" << endl;
+    cout << "Floor " << floor << " Room " << room << endl;
+
+    if (entityCount == 0)
+    {
+        cout << "This room is empty." << endl;
+    }
+
+    for (int i = 0; i < entityCount; i++)
+    {
+        cout << getEntityName(roomEntities[floor][room][i]) << endl;
+    }
+}
