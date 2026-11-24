@@ -35,7 +35,6 @@ bool addItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , char
     return true ; 
 }
 
-
 bool removeItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , char itemSymbol) {
 
     int pos = -1 ; 
@@ -58,5 +57,68 @@ bool removeItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , c
        inventory[inventoryCount - 1] = ENT_NONE ; 
         inventoryCount-- ; 
 
-        return true ; 
+    return true ; 
 }
+
+bool isDirectlyConnected(int fromF , int fromR , int toF , int toR , const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1] , char& outConnType) {
+
+    outConnType = CONN_NONE ; 
+
+    if(fromF == toF) { // condition for same floor 
+        int differance = fromR - toR ; 
+        
+        if(differance != 1 && differance != -1) 
+            return false ; // not a next door rooms 
+
+        int left ; 
+        if(fromR < toR) {
+            left = fromR ; 
+        } else {
+            left = toR ; 
+        }
+
+        char connection = horizontalConn[fromF - 1][left - 1] ; 
+        if(connection == CONN_DOOR || connection == CONN_WINDOW || connection == CONN_LOCKED_DOOR) {
+            outConnType = connection ; 
+            return true ; 
+        }
+
+        return false ; 
+    }
+
+    int fLow ; 
+    if(fromF < toF) 
+        fLow = fromF ; 
+    else 
+        fLow = toF ; 
+    
+    int fHigh; 
+    if(fromF < toF)
+        fHigh = toF ; 
+    else 
+        fHigh = fromF ; 
+
+
+    if(fHigh - fLow == 1 && fromR == 1 && toR == 1 && (fLow == 1 || fLow == 2 || fLow == 4)) { // S1 S2 S3 stairs 
+
+        outConnType = CONN_STAIRS ; 
+        return true ; 
+    }
+
+    if(fLow == 1 && fHigh == 2 && (fromR == 2 || fromR == 3) && (toR == 2 || toR == 3)) { // lift No 1
+
+        outConnType = CONN_LIFT1 ; 
+        return true ; 
+    }
+
+    bool fromLift2 = (fromR == 4) && (fromF == 2 || fromF == 4 || fromF == 5) ; 
+    bool toLift2 = (toR == 4) && (toF == 2 || toF == 4 || toF == 5) ; 
+
+    if(fromLift2 && toLift2) {
+        outConnType = CONN_LIFT2 ;
+        return true ; 
+    }
+
+
+    return false ;
+}  
