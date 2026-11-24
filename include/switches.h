@@ -12,4 +12,7 @@ bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY], int& invent
                              bool objectives[NUM_OBJECTIVES], int& score);
 bool verifyCabinetCode(const char* enteredCode, const bool objectives[NUM_OBJECTIVES]);
 
+void updateLift2Status(bool objectives[NUM_OBJECTIVES]) ;
+
+
 #endif // SWITCHES_H
