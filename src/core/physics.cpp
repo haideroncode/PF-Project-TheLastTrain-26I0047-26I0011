@@ -40,7 +40,8 @@ bool addItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , char
 bool removeItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , char itemSymbol) {
 
     int pos = -1 ; 
-    for(int i = 0 ; i < inventoryCount ; i++) {
+    int i = 0 ; 
+    while(i < inventoryCount) {
 
         if(inventory[i] == itemSymbol) {
             pos = i ; 
@@ -54,6 +55,7 @@ bool removeItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , c
             inventory[i] = inventory[i + 1] ; 
         }
 
+        i++ ; 
     }
 
        inventory[inventoryCount - 1] = ENT_NONE ; 
