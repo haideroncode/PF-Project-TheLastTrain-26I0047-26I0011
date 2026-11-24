@@ -22,6 +22,8 @@ bool hasItem(const char inventory[MAX_INVENTORY_CAPACITY] , int inventoryCount ,
         if(inventory[i] == itemSymbol) 
             return true ; 
     }
+
+    return false ;  
 }
 
 bool addItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , char itemSymbol) {
@@ -121,4 +123,25 @@ bool isDirectlyConnected(int fromF , int fromR , int toF , int toR , const char 
 
 
     return false ;
-}  
+}
+
+
+bool canTraverse(int targetfloor , int targetroom , char conntype , const char inventory[MAX_INVENTORY_CAPACITY] , int inventoryCount , int emergencytripsleft , bool lift2operational) {
+
+    (void) targetfloor ; 
+    (void) targetroom ; 
+
+    if(conntype == CONN_DOOR || conntype == CONN_WINDOW || conntype == CONN_STAIRS || conntype == CONN_LIFT1) {
+        return true ; // condition for always free 
+    }
+
+    if(conntype == CONN_LOCKED_DOOR) {
+        return hasItem(inventory , inventoryCount , ENT_MASTER_KEY) ; 
+    }
+
+    if(conntype == CONN_LIFT2) {
+        return lift2operational || emergencytripsleft > 0 ; 
+    }
+
+    return false ; 
+}
