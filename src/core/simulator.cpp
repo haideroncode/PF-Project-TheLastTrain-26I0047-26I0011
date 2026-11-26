@@ -5,6 +5,7 @@
 #include "viewer_iface.h"
 #include "util.h"
 #include <iostream>
+#include <level.h>
 
 using namespace std ; 
 
@@ -96,3 +97,68 @@ bool handleMoveCommand(int targetfloor , int targetroom , int& currentfloor , in
 }
 
 
+// finding digits clues 
+static int clueobjectiveindex(char sym) {
+    
+    switch(sym) {
+        case ENT_CLUE_2 : 
+            return OBJ_CLUE_2 ; 
+            break ; 
+
+        case ENT_CLUE_4 : 
+            return OBJ_CLUE_4 ; 
+            break ; 
+        
+        case ENT_CLUE_7 : 
+            return OBJ_CLUE_7 ; 
+            break ; 
+        
+        default : 
+            return -1 ; // found not a digit clue 
+    }
+}
+
+bool handleInspectCommand(int currfloor , int currroom , int& energy , int& time , const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] , int entitycount , bool objectives[NUM_OBJECTIVES] , int& score) {
+
+    // checking boundries of current floor and current room 
+    if(currfloor <  1 || currfloor > NUM_FLOORS || currroom < 1 || currroom > ROOMS_PER_FLOOR) {
+
+        cout << "Location is not vaild" << endl ; 
+        return 0 ; 
+    }
+
+    // keeping the entity count is room max limits
+    if(entitycount > MAX_ENTITIES_PER_ROOM) {
+
+        entitycount = MAX_ENTITIES_PER_ROOM ; 
+    } else {
+
+        entitycount = entitycount ; 
+    }
+
+    applyResourceDelta(energy , time , COST_INSPECT_ENERGY , COST_INSPECT_TIME) ; 
+
+    cout << "you are inspecting F" << currfloor << "-R" << currroom << ":" << endl ;
+
+    if(entitycount <= 0) {
+        cout << "there is nothing" << endl ; 
+        return true ;
+    }
+
+
+    for(int i = 0 ; i < entitycount ; i++) {
+        
+        char symbol = roomEntities[currfloor -1][currroom -1][i] ; 
+        cout << symbol << " " << getEntityName(symbol) << endl ;
+
+        int clue = clueobjectiveindex(symbol) ; 
+        // must vaild clue and not already discovered 
+        if(clue != -1 && !objectives[clue]) {
+            objectives[clue] = true ; // player discover the clue 
+            applyScoreDelta(score , SCORE_CLUE_FOUND) ; // updating score
+            cout << "discovered the clue digit ( +" << SCORE_CLUE_FOUND << " points" << endl ; 
+        }
+    }
+
+    return true ; 
+}
