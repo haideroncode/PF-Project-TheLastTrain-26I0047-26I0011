@@ -162,3 +162,120 @@ bool handleInspectCommand(int currfloor , int currroom , int& energy , int& time
 
     return true ; 
 }
+
+
+bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& energy , int& time , char roomentities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] , int& entitycount , char inventory[MAX_INVENTORY_CAPACITY] , int& inventorycount , bool objectives[NUM_OBJECTIVES] , int& score) {
+
+    // checking boundaries of curr floor and room
+    if(currfloor < 1 || currroom < 1 || currroom > ROOMS_PER_FLOOR || currfloor > NUM_FLOORS) {
+
+        cout << "location is not valid" << endl ; 
+        return false ; 
+    }
+
+    // entity count must be within room limits 
+    if(entitycount < 0) {
+        cout << "Invalid entity count" << endl ; 
+        return false ; 
+    }
+
+    // keeping the entity count within the max limit 
+    if(entitycount > MAX_ENTITIES_PER_ROOM) {
+
+        entitycount = MAX_ENTITIES_PER_ROOM ; 
+    }
+
+    // checking whether requested item is collectible 
+    bool iscollectiable = false ; 
+    if(itemsymbol == ENT_MASTER_KEY || itemsymbol == ENT_FUSE || itemsymbol == ENT_LIFT_PASS || itemsymbol == ENT_MEDICAL_KIT || itemsymbol == ENT_EMERGENCY_CARD || itemsymbol == ENT_CAT_CARRIER) {
+        iscollectiable = true ; 
+    }
+
+    bool specialitem = false ; 
+    if(itemsymbol == ENT_ENERGY_PACK || itemsymbol == ENT_EMERGENCY_TOOLKIT || itemsymbol == ENT_OBSERVATION_TOKEN) {
+        specialitem = true ; 
+    }
+
+    if(!iscollectiable && !specialitem) {
+        cout << "that entity can't be collected" << endl ; 
+        return false ;
+    }
+
+
+    // searching for requested item in current room 
+    int itemindex = -1 ; 
+    for(int i = 0 ; i < entitycount ; i++) {
+
+        if(roomentities[currfloor][currroom -1][i] == itemsymbol) {
+            itemindex = i ; 
+            break ; 
+        }
+    }
+
+    if(itemindex == -1) {
+        cout << "item is not present in room" << endl ; 
+        return false ; 
+    }
+
+    // item is already in inventory ? 
+    if(iscollectiable && hasItem(inventory , inventorycount , itemsymbol)) {
+
+        cout << "already contain this item" << endl ; 
+        return false ; 
+    }
+
+    // check capacitty of inetory beofe adding 
+    if(iscollectiable && inventorycount >= MAX_INVENTORY_CAPACITY) {
+        cout << "inventory is full " << endl ; 
+        return false ;  
+    }
+
+    // adding inventory items 
+    if(iscollectiable) {
+
+        bool added = addItem(inventory , inventorycount , itemsymbol) ; 
+        if(!added) {
+            cout << "Not able to collect the item" << endl ;
+            return false ; 
+        }
+    }
+
+    // apply the cost of picking normal items 
+    applyResourceDelta(energy , time , -1 , -1) ; 
+
+    // apply bounses for special items 
+    switch(itemsymbol) {
+
+        case ENT_ENERGY_PACK : 
+            applyResourceDelta(energy , time , 25 , 0) ; 
+            cout << "Pack of energy collected (+25 energy)" << endl ; 
+            break ; 
+
+        case ENT_EMERGENCY_TOOLKIT : 
+            applyResourceDelta(energy , time , 15 , 0) ; 
+            cout << "emergency toolkit collected ( +15 times)" << endl ;
+            break ; 
+             
+        case ENT_OBSERVATION_TOKEN : 
+            applyResourceDelta(energy , time , 0 , 15) ; 
+            cout << "observation token collected ( +15 time)" << endl ; 
+            break ;
+
+        default : 
+            cout << getEntityName(itemsymbol) << "collected sucessfully" << endl ; 
+    }
+
+
+    // removing the item which has been collected from the room
+    for(int i = itemindex ; i < entitycount - 1 ; i++) {
+
+        roomentities [currfloor - 1][currroom - 1][i] = roomentities[currfloor - 1][currroom - 1][i + 1] ; 
+    }
+
+    roomentities[currfloor - 1][currroom][entitycount - 1] = ENT_NONE ; 
+
+    entitycount-- ; 
+
+    
+    return true ; 
+}
