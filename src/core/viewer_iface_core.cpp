@@ -3,7 +3,6 @@
 #include "level.h"
 #include <iostream>
 using namespace std;
-
 void renderDashboard(int playerFloor, int playerRoom, int energy, int time, int score,
                      const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
                      int emergencyTripsLeft)
