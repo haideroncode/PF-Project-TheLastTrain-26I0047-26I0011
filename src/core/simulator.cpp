@@ -410,3 +410,64 @@ bool handleUseCommand(char itemsymbol , int currfloor , int currromm , int& ener
 
     return used ; 
 }
+
+bool handleUnlockCabinetCommand(const char* code , int currfloor , int currroom , bool objective[NUM_OBJECTIVES] , int& score , char roomentites[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] , int& entitycount) {
+
+    // checking for incorrect locatin 
+    if(currfloor < 1 || currroom < 1 || currfloor > NUM_FLOORS || currroom > ROOMS_PER_FLOOR || entitycount < 0 || entitycount > MAX_ENTITIES_PER_ROOM) {
+
+        cout << "Location is not vaild" << endl ; 
+        return false ; 
+    }
+
+    
+    // checking location of cabinet 
+    if(currroom != 1 || currroom != 5) {
+        cout << "cabinet is not here check it in F5-R1" << endl ; 
+        return false ; 
+    }
+
+    // is already unloacked 
+    if(objective[OBJ_CABINET_UNLOCKED]) {
+        cout << "cabinet is unlocked already" << endl ; 
+        return false ; 
+    }
+
+    // is cabinet is this room 
+    bool cabinetfound = false ; 
+    for(int i = 0 ; i < entitycount ; i++) {
+
+        if(roomentites [currfloor -1][currroom - 1][i] == ENT_CABINET_TRAIN_KEY) {
+            cabinetfound = true ; 
+            break ; 
+        }
+    }
+
+    if(!cabinetfound) {
+        cout << "there is not cabinet in the room" << endl ;
+        return false ; 
+    }
+
+    // is correct code entered 
+    if(verifyCabinetCode(code , objective)) {
+
+        if(!objective[OBJ_CLUE_2] || !objective[OBJ_CLUE_4] || !objective[OBJ_CLUE_7]) {
+            cout << "you don't fonud all clue digit till now" << endl ; 
+        } else {
+            cout << "code is not correct , can't open cabinet" << endl ; 
+        }
+
+        return false ;
+    }
+
+    // mark completion status 
+    objective[OBJ_CABINET_UNLOCKED] = true ;
+
+    // updating score 
+    applyScoreDelta(score , SCORE_CABINET_UNLOCK) ;
+
+    cout << "cabinet is now unlocked (+" << SCORE_CABINET_UNLOCK << " points , train key is inside it you can collect it" << endl ; 
+    return true ;  
+
+}
+
