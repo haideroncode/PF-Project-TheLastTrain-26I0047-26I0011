@@ -164,7 +164,7 @@ bool handleInspectCommand(int currfloor , int currroom , int& energy , int& time
 }
 
 
-bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& energy , int& time , char roomentities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] , int& entitycount , char inventory[MAX_INVENTORY_CAPACITY] , int& inventorycount , bool objectives[NUM_OBJECTIVES] , int& score) {
+bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& energy , int& time , char roomentities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] , int& entitycount , char inventory[MAX_INVENTORY_CAPACITY] , int& inventorycount , bool objective[NUM_OBJECTIVES] , int& score) {
 
     // checking boundaries of curr floor and room
     if(currfloor < 1 || currroom < 1 || currroom > ROOMS_PER_FLOOR || currfloor > NUM_FLOORS) {
@@ -278,4 +278,135 @@ bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& 
 
     
     return true ; 
+}
+
+
+bool handleUseCommand(char itemsymbol , int currfloor , int currromm , int& energy , int& time , int& score , char inventory[MAX_INVENTORY_CAPACITY] , int& inventorycount , bool objective[NUM_OBJECTIVES]) {
+
+    // location checks 
+    if(currfloor < 1 || currromm < 1 || currromm > ROOMS_PER_FLOOR || currfloor > NUM_FLOORS) {
+        
+        cout << "Invalid location" << endl ; 
+        return false ; 
+    }
+
+    // using item which don't have 
+    bool ishasitem = hasItem(inventory , inventorycount , itemsymbol) ; 
+    if(!ishasitem) {
+        
+        cout << "You don't have that item to use it" << endl ; 
+        return false ; 
+    }
+
+    bool used = false ; 
+    switch(itemsymbol) {
+        case ENT_FUSE : {
+            // checking for room panel 
+            if(currromm != 4 || currfloor != 3) {
+                cout << "There is not control panel, take fuse to F3-R4" << endl ; 
+                break ; 
+            }
+
+            // check for fuse for installing
+            bool caninstallfuse = installFuseControlPanel(inventory , inventorycount , objective , score) ; 
+            if(!caninstallfuse) {
+                cout << "The fuse con'not be installed " << endl ; 
+                break ; 
+            }
+
+            cout << "fuse installed at control panel ( +" << SCORE_INSTALL_FUSE << " points)" << endl ; 
+
+            // is lift 2 fuctional 
+            if(objective[OBJ_LIFT2_ACTIVE]) {
+                cout << "lift 2 is now ffunctionnal " << endl ; 
+            } else {
+                cout << "collec lift pass to active the life " << endl ; 
+            }
+
+            used = true ; 
+            break ; 
+        }
+
+        case ENT_CAT_CARRIER : {
+            // checking for cat 
+            if(currfloor != 3 || currromm != 3) {
+                cout << "in this room there is not cat , cat is in F3-F3" << endl ; 
+                break ; 
+            }
+
+            // removing the cart carrier
+            removeItem(inventory , inventorycount , ENT_CAT_CARRIER) ; 
+
+            // marking completetion status 
+            objective[OBJ_CAT_SECURED] ; 
+
+            // changing score 
+            applyScoreDelta(score , SCORE_SECURE_CAT) ; 
+            
+            cout << "secured the cat in the carrier (+" << SCORE_SECURE_CAT << " points)" << endl ;  
+            used = true ; 
+            break ; 
+        }
+
+        case ENT_CABINET_TRAIN_KEY : {
+            // checking for location 
+            if(currfloor != 5 || currromm != 2) {
+                cout << "use traing key at train boarding platform F5-R2" << endl ; 
+                break ; 
+            }
+
+            // can not leave without securing cat and resucueing passenger 
+            if(!objective[OBJ_PASSENGER_RESCUED] || !objective[OBJ_CAT_SECURED]) {
+                cout << "can not leave without resucing passenger and securing cat" << endl ; 
+                break ; 
+            }
+
+            // setting completetion status 
+            objective[OBJ_TRAIN_PREPARED] = true ; 
+            
+            // score changing 
+            applyScoreDelta(score , SCORE_PREPARE_TRAIN) ; 
+
+            // setting mission completion 
+            objective[OBJ_MISSION_WON] = true ; 
+
+            // chaging score 
+            applyScoreDelta(score , SCORE_MISSION_VICTORY) ; 
+
+            cout << "MISSION Successfully complete" << endl ; 
+
+            used = true ; 
+            break ; 
+        }
+
+        case ENT_MEDICAL_KIT : {
+           // checking for location 
+           if(currfloor != 4 || currromm != 1) {
+            cout << "there is not injured passenge he is in F4-R1" << endl ; 
+            break ; 
+           }
+
+           // removing medical kit 
+           removeItem(inventory , inventorycount , ENT_MEDICAL_KIT) ; 
+
+           // marking completetion status 
+           objective[OBJ_PASSENGER_RESCUED] = true ; 
+
+           // changing score 
+           applyScoreDelta(score , SCORE_RESCUE_PASSENGER) ; 
+           
+           cout << "Yoou have been treated the injurd passenger (+" << SCORE_RESCUE_PASSENGER << " points" << endl ; 
+
+           used = true ; 
+           break ; 
+        }
+        default : 
+            cout << "cannt use this item in this way " << endl ;
+    }
+
+    if(used) {
+        applyResourceDelta(energy , time , COST_ITEM_USE_ENERGY , COST_ITEM_USE_TIME) ; 
+    }
+
+    return used ; 
 }
