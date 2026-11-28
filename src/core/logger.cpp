@@ -3,67 +3,66 @@
 #include <iostream>
 #include <fstream>
 using namespace std;
-
-// File persistence for savegame.txt and game_summary.txt using primitive variables
 void writeGameSummaryReport(const char* filename,
-                            int score, int remainingEnergy, int remainingTime,
-                            const bool objectives[NUM_OBJECTIVES], bool victory)
+            int score, int remainingEnergy, int remainingTime,
+            const bool objectives[NUM_OBJECTIVES], bool victory)
 {
-    ofstream file;
-    file.open(filename);
-    if (!file.is_open())
-    {
-        cout << "Error: Could not open file.\n";
-        return;
-    }
-    file << "THE LAST TRAIN - GAME SUMMARY" << endl;
-    file << "Final Score: " << score << endl;
-    file << "Remaining Energy: " << remainingEnergy << endl;
-    file << "Remaining Time: " << remainingTime << endl;
-    const char* objectiveNames[NUM_OBJECTIVES] =
-    {
-        "Master Key", "Clue 4", "Clue 2", "Clue 7",
-        "Cabinet Unlocked", "Train Key", "Fuse Collected",
-        "Fuse Installed", "Lift Pass", "Lift 2 Active",
-        "Passenger Rescued", "Cat Carrier", "Cat Secured",
-        "Train Prepared", "Mission Won", "Mission Failed"
-    };
-    file << "\nMISSION OBJECTIVES" << endl;
-    for (int i = 0; i < NUM_OBJECTIVES; i++)
-    {
-        if (objectives[i])
-        {
-            file << objectiveNames[i] << " [DONE]" << endl;
-        }
-        else
-        {
-            file << objectiveNames[i] << " [PENDING]" << endl;
-        }
-    }
-    if (victory)
-    {
-        file << "\nRESULT: VICTORY" << endl;
-    }
-    else
-    {
-        file << "\nRESULT: FAILURE" << endl;
-    }
-    file.close();
-}  
-bool saveGameStateToFile(const char* filename,
-                         int playerFloor, int playerRoom,
-                         int energy, int time, int score,
-                         const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
-                         const bool objectives[NUM_OBJECTIVES], int emergencyTripsLeft,
-                         const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
-                         const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]){
 ofstream file;
 file.open(filename);
-
 if (!file.is_open())
 {
-    cout << "Error: Could not open save file.\n";
-    return false;
+cout << "Error: Could not open file.\n";
+return;
+}
+file << "THE LAST TRAIN - GAME SUMMARY" << endl;
+file << "Final Score: " << score << endl;
+file << "Remaining Energy: " << remainingEnergy << endl;
+file << "Remaining Time: " << remainingTime << endl;
+const char* objectiveNames[NUM_OBJECTIVES] =
+{
+"Master Key", "Clue 4", "Clue 2", "Clue 7",
+"Cabinet Unlocked", "Train Key", "Fuse Collected",
+"Fuse Installed", "Lift Pass", "Lift 2 Active",
+"Passenger Rescued", "Cat Carrier", "Cat Secured",
+"Train Prepared", "Mission Won", "Mission Failed"
+};
+file << "\nMISSION OBJECTIVES" << endl;
+for (int i = 0; i < NUM_OBJECTIVES; i++)
+{
+if (objectives[i])
+{
+file << objectiveNames[i] << " [DONE]" << endl;
+}
+else
+{
+file << objectiveNames[i] << " [PENDING]" << endl;
+}
+}
+if (victory)
+{
+file << "\nRESULT: VICTORY" << endl;
+}
+else
+{
+file << "\nRESULT: FAILURE" << endl;
+}
+
+file.close();
+}
+bool saveGameStateToFile(const char* filename,
+            int playerFloor, int playerRoom,
+            int energy, int time, int score,
+            const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
+            const bool objectives[NUM_OBJECTIVES], int emergencyTripsLeft,
+            const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+            const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
+{
+ofstream file;
+file.open(filename);
+if (!file.is_open())
+{
+cout << "Error: Could not open save file.\n";
+return false;
 }
 file << playerFloor << endl;
 file << playerRoom << endl;
@@ -71,22 +70,127 @@ file << energy << endl;
 file << time << endl;
 file << score << endl;
 file << inventoryCount << endl;
-for(int i =0; i < inventoryCount; i++){
-    file<<inventory[i]<<" ";
+for (int i = 0; i < inventoryCount; i++)
+{
+file << inventory[i] << " ";
 }
-file<<endl;
+file << endl;
 for (int i = 0; i < NUM_OBJECTIVES; i++)
 {
-    file << objectives[i] << " ";
+file << objectives[i] << " ";
 }
 file << endl;
 file << emergencyTripsLeft << endl;
-for (int floors = 0; floors < NUM_FLOORS; floors++)
+for (int f = 0; f < NUM_FLOORS; f++)
 {
-    for (int rooms = 0; rooms < ROOMS_PER_FLOOR; rooms++)
-    {
-        file << entityCounts[floors][rooms] << " ";
-    }
-    file << endl;
+for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+{
+file << entityCounts[f][r] << " ";
 }
-                         }
+file << endl;
+}
+for (int f = 0; f < NUM_FLOORS; f++)
+{
+for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+{
+for (int e = 0; e < entityCounts[f][r]; e++)
+{
+file << roomEntities[f][r][e] << " ";
+}
+file << endl;
+}
+}
+file.close();
+if (!file)
+{
+cout << "Error: Could not save game properly.\n";
+return false;
+}
+return true;
+}
+bool loadGameStateFromFile(const char* filename,
+            int& playerFloor, int& playerRoom,
+            int& energy, int& time, int& score,
+            char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+            bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+            char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+            int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
+{
+ifstream file;
+file.open(filename);
+if (!file.is_open())
+{
+cout << "Error: Could not open save file.\n";
+return false;
+}
+if (!(file >> playerFloor >> playerRoom >> energy >> time >> score))
+{
+file.close();
+return false;
+}
+if (!(file >> inventoryCount))
+{
+file.close();
+return false;
+}
+if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY)
+{
+file.close();
+return false;
+}
+for (int i = 0; i < inventoryCount; i++)
+{
+if (!(file >> inventory[i]))
+{
+file.close();
+return false;
+}
+}
+for (int i = 0; i < NUM_OBJECTIVES; i++)
+{
+int value;
+if (!(file >> value) || (value != 0 && value != 1))
+{
+file.close();
+return false;
+}
+objectives[i] = value;
+}
+if (!(file >> emergencyTripsLeft))
+{
+file.close();
+return false;
+}
+for (int f = 0; f < NUM_FLOORS; f++)
+{
+for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+{
+if (!(file >> entityCounts[f][r]))
+{
+file.close();
+return false;
+}
+if (entityCounts[f][r] < 0 || entityCounts[f][r] > MAX_ENTITIES_PER_ROOM)
+{
+file.close();
+return false;
+}
+}
+}
+for (int f = 0; f < NUM_FLOORS; f++)
+{
+for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+{
+for (int e = 0; e < entityCounts[f][r]; e++)
+{
+if (!(file >> roomEntities[f][r][e]))
+{
+    file.close();
+    return false;
+}
+}
+}
+}
+file.close();
+return true;
+}
