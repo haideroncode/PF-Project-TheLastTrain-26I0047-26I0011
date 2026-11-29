@@ -3,6 +3,8 @@
 #include <iostream>
 #include <fstream>
 using namespace std;
+
+
 void writeGameSummaryReport(const char* filename,
             int score, int remainingEnergy, int remainingTime,
             const bool objectives[NUM_OBJECTIVES], bool victory)
@@ -123,74 +125,110 @@ if (!file.is_open())
 cout << "Error: Could not open save file.\n";
 return false;
 }
-if (!(file >> playerFloor >> playerRoom >> energy >> time >> score))
+
+// temporary copies , the real game state is changed only if whole file is valid 
+int tarfloor , tarroom , tarenergy , tartime , tarscore , tarinvcount , tartrips ; 
+char tarinv[MAX_INVENTORY_CAPACITY] ; 
+bool tarobj[NUM_OBJECTIVES] ; 
+int tarcounts[NUM_FLOORS][ROOMS_PER_FLOOR] ; 
+char tarent[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] ; 
+
+if (!(file >> tarfloor >> tarroom >> tarenergy >> tartime >> tarscore >> tarinvcount))
 {
-file.close();
 return false;
 }
-if (!(file >> inventoryCount))
+
+// range check so no array is used out of bounds later 
+if(tarfloor < 1 || tarenergy > MAX_ENERGY || tartime < 1 || tartime > MAX_TIME) {
+    return false ; 
+}
+
+if(tarenergy < 1 || tarenergy > MAX_ENERGY || tartime < 1 || tartime > MAX_TIME){
+
+    return false;
+}
+
+if (tarscore < 0 || tarscore > MAX_SCORE)
+    return false;
+if (tarinvcount < 0 || tarinvcount > MAX_INVENTORY_CAPACITY)
+    return false;
+
+
+for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
 {
-file.close();
+tarinv[i] = ENT_NONE;
+}
+for (int i = 0; i < tarinvcount; i++)
+{
+if (!(file >> tarinv[i]))
 return false;
 }
-if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY)
-{
-file.close();
-return false;
-}
-for (int i = 0; i < inventoryCount; i++)
-{
-if (!(file >> inventory[i]))
-{
-file.close();
-return false;
-}
-}
+
 for (int i = 0; i < NUM_OBJECTIVES; i++)
 {
 int value;
 if (!(file >> value) || (value != 0 && value != 1))
+return false;
+tarobj[i] = (value == 1);
+}
+
+if (!(file >> tartrips) || tartrips < 0 || tartrips > EMERGENCY_TRIPS_GRANTED)
+return false;
+
+for (int f = 0; f < NUM_FLOORS; f++)
 {
-file.close();
+for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+{
+if (!(file >> tarcounts[f][r]))
+return false;
+if (tarcounts[f][r] < 0 || tarcounts[f][r] > MAX_ENTITIES_PER_ROOM)
 return false;
 }
-objectives[i] = value;
 }
-if (!(file >> emergencyTripsLeft))
+
+for (int f = 0; f < NUM_FLOORS; f++)
 {
-file.close();
+for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+{
+for (int e = 0; e < MAX_ENTITIES_PER_ROOM; e++)
+{
+tarent[f][r][e] = ENT_NONE;
+}
+for (int e = 0; e < tarcounts[f][r]; e++)
+{
+if (!(file >> tarent[f][r][e]))
 return false;
+}
+}
+}
+
+// everything is valid: coping into the real game state
+playerFloor = tarfloor;
+playerRoom = tarroom;
+energy = tarenergy;
+time = tartime;
+score = tarscore;
+inventoryCount = tarinvcount;
+emergencyTripsLeft = tartrips;
+for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
+{
+inventory[i] = tarinv[i];
+}
+for (int i = 0; i < NUM_OBJECTIVES; i++)
+{
+objectives[i] = tarobj[i];
 }
 for (int f = 0; f < NUM_FLOORS; f++)
 {
 for (int r = 0; r < ROOMS_PER_FLOOR; r++)
 {
-if (!(file >> entityCounts[f][r]))
+entityCounts[f][r] = tarcounts[f][r];
+for (int e = 0; e < MAX_ENTITIES_PER_ROOM; e++)
 {
-file.close();
-return false;
-}
-if (entityCounts[f][r] < 0 || entityCounts[f][r] > MAX_ENTITIES_PER_ROOM)
-{
-file.close();
-return false;
+roomEntities[f][r][e] = tarent[f][r][e];
 }
 }
 }
-for (int f = 0; f < NUM_FLOORS; f++)
-{
-for (int r = 0; r < ROOMS_PER_FLOOR; r++)
-{
-for (int e = 0; e < entityCounts[f][r]; e++)
-{
-if (!(file >> roomEntities[f][r][e]))
-{
-    file.close();
-    return false;
-}
-}
-}
-}
-file.close();
 return true;
+
 }

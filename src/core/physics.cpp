@@ -12,7 +12,7 @@ void applyResourceDelta(int& energy , int& time , int deltaEnergy , int deltaTim
 
 void applyScoreDelta(int& score , int deltaScore) {
 
-    score = clampInt(score + deltaScore , 0 , 520) ; 
+    score = clampInt(score + deltaScore , 0 , MAX_SCORE) ; 
 } 
 
 bool hasItem(const char inventory[MAX_INVENTORY_CAPACITY] , int inventoryCount , char itemSymbol) {

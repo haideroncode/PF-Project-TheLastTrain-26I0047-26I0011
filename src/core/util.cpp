@@ -3,6 +3,11 @@
 #include<cstdlib>
 using namespace std;
 
+static bool isspacebarchar(char c) {
+    return c == ' ' || c == '\t' || c == 'r' || c == '\n' ;  
+}
+
+
 int clampInt(int val, int minVal, int maxVal){
     if (val < minVal) return minVal;
     else if (val > maxVal) return maxVal;
@@ -29,7 +34,7 @@ return (a[i] == '\0' && b[i] == '\0');
 void trimWhitespace(char* str)
 {
     int start = 0;
-    while (str[start] == ' ')
+    while (isspacebarchar(str[start]))
     {
         start++;
     }
@@ -39,7 +44,7 @@ void trimWhitespace(char* str)
         end++;
     }
     end--;
-    while (end >= start && str[end] == ' ')
+    while (end >= start && isspacebarchar(str[end]))
     {
         end--;
     }

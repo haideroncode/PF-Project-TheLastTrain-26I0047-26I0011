@@ -4,6 +4,7 @@
 #include <iostream>
 #include <cstring>
 #include <cstdlib>
+#include "physics.h"
 
 using namespace std ; 
 // Modular implementation using primitive arrays for map parsing and verification
@@ -147,7 +148,7 @@ bool loadInitialState(const char* filename , int& playerFloor , int& playerRoom 
 
         else if (stringEquals(key, "INITIAL_SCORE"))  {
 
-            score = clampInt(atoi(value), 0, 520);
+            score = clampInt(atoi(value), 0, MAX_SCORE);
 
         }       
         else if (stringEquals(key, "PASSENGER_RESCUED")) {
@@ -184,7 +185,42 @@ bool loadInitialState(const char* filename , int& playerFloor , int& playerRoom 
 
             objectives[OBJ_TRAIN_PREPARED] = isTrue(value);
 
-        }  
+        } else if(stringEquals(key , "CLUES_COLLECTED")) {
+            // value is "none" or a list of digit such as 4 2 
+            if(!stringEquals(value , "NONE")) {
+
+                for(int i = 0 ; value[i] != '\0' ; i++) {
+                    
+                    if(value[i] == ENT_CLUE_4) {
+                        objectives[OBJ_CLUE_4] = true ; 
+                    }
+
+                    if(value[i] == ENT_CLUE_4) {
+                        objectives[OBJ_CLUE_4] = true ; 
+                    }
+
+                    if(value[i] == ENT_CLUE_4) {
+                        objectives[OBJ_CLUE_4] = true ; 
+                    }
+
+                }
+            }
+
+        } else if(stringEquals(key , "INITIAL_INVENTORY")) {
+
+            // value is NONE or item symbol separated by commas space like < , % 
+            if(!stringEquals(value, "NONE")) {
+
+                for(int i = 0 ; value[i] != '\0' ; i++) {
+
+                    char c = value[i] ;
+                    if (c != ' ' && c != ',' && !hasItem(inventory , inventoryCount , c)) {
+                        addItem(inventory , inventoryCount , c) ;
+                    }
+                }
+
+            }
+        }
                 
     }
 
@@ -202,6 +238,14 @@ bool validateStartingRoom(int startFloor , int startRoom , const char horisontal
     
     if(startRoom < 1 || startRoom > ROOMS_PER_FLOOR) 
         return false ; 
+
+    if(startFloor == 3 && startRoom >= 2) {
+        return false ;
+    } 
+
+    if(startFloor == 4 && startRoom >= 3) {
+        return false ; 
+    }
 
     return true ; 
 }

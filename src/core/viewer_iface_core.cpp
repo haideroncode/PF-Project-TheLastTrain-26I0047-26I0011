@@ -29,16 +29,23 @@ void renderRoomDetails(int floor, int room,
     cout << "\t\t------ROOM DETAILS------" << endl;
     cout << "Floor " << floor << " Room " << room << endl;
 
-    if (entityCount == 0)
-    {
-        cout << "This room is empty." << endl;
+    int shown = 0 ; 
+    for(int i = 0 ; i < entityCount ; i++) {
+        char symbol = roomEntities[floor - 1][room - 1][i] ; 
+
+        // reveal clue by inspect command 
+        if(symbol == ENT_CLUE_2 || symbol == ENT_CLUE_4 || symbol == ENT_CLUE_7) {
+            continue ; 
+        }
+
+        cout << getEntityName(symbol) << endl ; 
+        shown++ ; 
     }
 
-    for (int i = 0; i < entityCount; i++)
-    {
-        // fixed 
-        cout << getEntityName(roomEntities[floor - 1][room - 1][i]) << endl;
+    if(shown == 0) {
+        cout << "Nothing is visible here , try 'inspect'. " << endl ; 
     }
+
 }
 void renderAsciiBuilding(int playerFloor, int playerRoom)
 {
@@ -48,7 +55,7 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
         cout << "Floor " << floors + 1 << ": ";
         for (int rooms = 0; rooms < ROOMS_PER_FLOOR; rooms++)
         {
-            if (floors == playerFloor && rooms == playerRoom)
+            if (floors + 1 == playerFloor && rooms + 1 == playerRoom)
             {
                 cout << "[YOU] ";
             }

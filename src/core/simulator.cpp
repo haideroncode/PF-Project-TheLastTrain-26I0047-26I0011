@@ -56,6 +56,12 @@ static void getmovecost(char conntype , int& deltaenergy , int& deltatime) {
 
 bool handleMoveCommand(int targetfloor , int targetroom , int& currentfloor , int& currentroom , int& energy , int& time , const char horizontalconn[NUM_FLOORS][ROOMS_PER_FLOOR - 1] , const char inventory[MAX_INVENTORY_CAPACITY] , int inventoryCount , int& emergenytripleft , bool lift2operational) {
 
+    // reject rooms that are outside the building 
+    if(targetfloor < 1 || targetfloor > NUM_FLOORS || targetroom < 1 || targetroom > ROOMS_PER_FLOOR) {
+        cout << "Invalid room.Floors are 1 to 5 and rooms are 1 to 4" << endl ; 
+        return false ;
+    }
+
     char conntype = CONN_NONE ; 
 
     // no direct connection between floor's rooms
@@ -221,13 +227,14 @@ bool handleCollectCommand(char itemsymbol , int currfloor , int currroom , int& 
         return false ; 
     }
 
+    // train key is inside locked cabinet 
+    if(itemsymbol == ENT_CABINET_TRAIN_KEY && !objective[OBJ_CABINET_UNLOCKED]) {
+        cout << "cabinet is locked , enter the code first" << endl ; 
+        return false ; 
+    }
+
     // item is already in inventory ? 
     if(iscollectiable && hasItem(inventory , inventorycount , itemsymbol)) {
-
-        if(itemsymbol == ENT_CABINET_TRAIN_KEY && !objective[OBJ_CABINET_UNLOCKED]) {
-            cout << "the cabinet is locked , enter the code first" << endl ; 
-            return false ; 
-        }
 
         cout << "already contain this item" << endl ; 
         return false ; 
@@ -712,7 +719,8 @@ void runSimulation(int& playerfloor , int& playerroom , int& energy , int& time 
     }
 
     bool iswon = objective[OBJ_MISSION_WON] ; 
-    if(!iswon) {
+    bool isfailed = !iswon && (energy <= 0 || time <= 0) ; 
+    if(isfailed) {
         objective[OBJ_MISSION_FAILED] = true ; 
     }
 
@@ -730,7 +738,13 @@ void runSimulation(int& playerfloor , int& playerroom , int& energy , int& time 
     cout << "final score : " << score << endl ; 
     cout << endl  ; 
 
-    writeGameSummaryReport("./out/game_summary.txt" , score , energy , time , objective , iswon)  ; 
+    // summary is written only when game ends not for quite
+    if(iswon || isfailed) {
+        writeGameSummaryReport("./out/game_summary.txt" , score , energy , time , objective , iswon)  ; 
+    } else {
+        cout << "game abandoned , summary file not written" << endl ; 
+    }
+    
 }
 
 
