@@ -4,8 +4,11 @@
 #include "logger.h"
 #include "viewer_iface.h"
 #include "util.h"
+#include "level.h"
 #include <iostream>
-#include <level.h>
+#include <sstream>
+#include <iomanip>
+#include <string>
 
 using namespace std ; 
 
@@ -36,14 +39,15 @@ static void getmovecost(char conntype , int& deltaenergy , int& deltatime) {
         deltatime = COST_MOVE_WINDOW_TIME ; 
         break ;
 
-    case (CONN_LIFT1 || CONN_LIFT2): 
+    case CONN_LIFT1:
+    case CONN_LIFT2:
         deltaenergy = COST_MOVE_LIFT_ENERGY ; 
         deltatime = COST_MOVE_LIFT_TIME ; 
         break ; 
 
     default:
         deltaenergy = COST_MOVE_ORDINARY_ENERGY ; 
-        deltatime = COST_MOVE_LIFT_TIME ; 
+        deltatime = COST_MOVE_ORDINARY_TIME ; 
         break ;
     }
 
@@ -91,7 +95,7 @@ bool handleMoveCommand(int targetfloor , int targetroom , int& currentfloor , in
     currentfloor = targetfloor ; 
     currentroom = targetroom ; 
 
-    cout << "You moved to F" << currentfloor << "-R" << currentroom << " (energy " << changeinenergy << ", time " << changeinenergy << ")." << endl ; 
+    cout << "You moved to F" << currentfloor << "-R" << currentroom << " (energy " << changeinenergy << ", time " << changeintime << ")." << endl ; 
 
     return true ; 
 }
@@ -164,7 +168,7 @@ bool handleInspectCommand(int currfloor , int currroom , int& energy , int& time
 }
 
 
-bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& energy , int& time , char roomentities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] , int& entitycount , char inventory[MAX_INVENTORY_CAPACITY] , int& inventorycount , bool objective[NUM_OBJECTIVES] , int& score) {
+bool handleCollectCommand(char itemsymbol , int currfloor , int currroom , int& energy , int& time , int& score , char roomentities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] , int& entitycount , char inventory[MAX_INVENTORY_CAPACITY] , int& inventorycount , bool objective[NUM_OBJECTIVES]) {
 
     // checking boundaries of curr floor and room
     if(currfloor < 1 || currroom < 1 || currroom > ROOMS_PER_FLOOR || currfloor > NUM_FLOORS) {
@@ -187,7 +191,7 @@ bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& 
 
     // checking whether requested item is collectible 
     bool iscollectiable = false ; 
-    if(itemsymbol == ENT_MASTER_KEY || itemsymbol == ENT_FUSE || itemsymbol == ENT_LIFT_PASS || itemsymbol == ENT_MEDICAL_KIT || itemsymbol == ENT_EMERGENCY_CARD || itemsymbol == ENT_CAT_CARRIER) {
+    if(itemsymbol == ENT_MASTER_KEY || itemsymbol == ENT_FUSE || itemsymbol == ENT_LIFT_PASS || itemsymbol == ENT_MEDICAL_KIT || itemsymbol == ENT_EMERGENCY_CARD || itemsymbol == ENT_CAT_CARRIER ||  itemsymbol == ENT_CABINET_TRAIN_KEY) {
         iscollectiable = true ; 
     }
 
@@ -206,7 +210,7 @@ bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& 
     int itemindex = -1 ; 
     for(int i = 0 ; i < entitycount ; i++) {
 
-        if(roomentities[currfloor][currroom -1][i] == itemsymbol) {
+        if(roomentities[currfloor - 1][currroom -1][i] == itemsymbol) {
             itemindex = i ; 
             break ; 
         }
@@ -219,6 +223,11 @@ bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& 
 
     // item is already in inventory ? 
     if(iscollectiable && hasItem(inventory , inventorycount , itemsymbol)) {
+
+        if(itemsymbol == ENT_CABINET_TRAIN_KEY && !objective[OBJ_CABINET_UNLOCKED]) {
+            cout << "the cabinet is locked , enter the code first" << endl ; 
+            return false ; 
+        }
 
         cout << "already contain this item" << endl ; 
         return false ; 
@@ -261,8 +270,37 @@ bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& 
             cout << "observation token collected ( +15 time)" << endl ; 
             break ;
 
+            case ENT_MASTER_KEY :
+            objective[OBJ_MASTER_KEY] = true ; 
+            applyScoreDelta(score , SCORE_KEY_COLLECT) ; 
+            cout << "Master Key collected (+" << SCORE_KEY_COLLECT << " points)" << endl ; 
+            break ; 
+
+        case ENT_FUSE :
+            objective[OBJ_FUSE_COLLECTED] = true ; 
+            cout << "Fuse collected" << endl ; 
+            break ; 
+
+        case ENT_LIFT_PASS :
+            objective[OBJ_LIFT_PASS] = true ; 
+            applyScoreDelta(score , SCORE_LIFT_PASS) ; 
+            updateLift2Status(objective) ; 
+            cout << "Lift Pass collected (+" << SCORE_LIFT_PASS << " points)" << endl ; 
+            break ; 
+
+        case ENT_CAT_CARRIER :
+            objective[OBJ_CAT_CARRIER] = true ; 
+            cout << "Cat Carrier collected" << endl ; 
+            break ; 
+
+        case ENT_CABINET_TRAIN_KEY :
+            objective[OBJ_TRAIN_KEY] = true ; 
+            applyScoreDelta(score , SCORE_TRAIN_KEY) ; 
+            cout << "Train Key collected (+" << SCORE_TRAIN_KEY << " points)" << endl ; 
+            break ; 
+
         default : 
-            cout << getEntityName(itemsymbol) << "collected sucessfully" << endl ; 
+            cout << getEntityName(itemsymbol) << " collected successfully" << endl ; 
     }
 
 
@@ -272,7 +310,7 @@ bool handleCollectCommand(int currfloor , int currroom , char itemsymbol , int& 
         roomentities [currfloor - 1][currroom - 1][i] = roomentities[currfloor - 1][currroom - 1][i + 1] ; 
     }
 
-    roomentities[currfloor - 1][currroom][entitycount - 1] = ENT_NONE ; 
+    roomentities[currfloor - 1][currroom - 1][entitycount - 1] = ENT_NONE ; 
 
     entitycount-- ; 
 
@@ -338,7 +376,7 @@ bool handleUseCommand(char itemsymbol , int currfloor , int currromm , int& ener
             removeItem(inventory , inventorycount , ENT_CAT_CARRIER) ; 
 
             // marking completetion status 
-            objective[OBJ_CAT_SECURED] ; 
+            objective[OBJ_CAT_SECURED] = true ; 
 
             // changing score 
             applyScoreDelta(score , SCORE_SECURE_CAT) ; 
@@ -422,7 +460,7 @@ bool handleUnlockCabinetCommand(const char* code , int currfloor , int currroom 
 
     
     // checking location of cabinet 
-    if(currroom != 1 || currroom != 5) {
+    if(currroom != 1 || currfloor != 5) {
         cout << "cabinet is not here check it in F5-R1" << endl ; 
         return false ; 
     }
@@ -449,7 +487,7 @@ bool handleUnlockCabinetCommand(const char* code , int currfloor , int currroom 
     }
 
     // is correct code entered 
-    if(verifyCabinetCode(code , objective)) {
+    if(!verifyCabinetCode(code , objective)) {
 
         if(!objective[OBJ_CLUE_2] || !objective[OBJ_CLUE_4] || !objective[OBJ_CLUE_7]) {
             cout << "you don't fonud all clue digit till now" << endl ; 
@@ -470,4 +508,229 @@ bool handleUnlockCabinetCommand(const char* code , int currfloor , int currroom 
     return true ;  
 
 }
+
+
+void runSimulation(int& playerfloor , int& playerroom , int& energy , int& time , int& score , char inventory[MAX_INVENTORY_CAPACITY] , int& inventorycount , bool objective[NUM_OBJECTIVES] , int& emergencytripsleft , char horizontalconn[NUM_FLOORS][ROOMS_PER_FLOOR - 1] , char roomentities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM] , int entitycount[NUM_FLOORS][ROOMS_PER_FLOOR]) {
+
+    char line[MAX_LINE_LEN] ; 
+    char command[32] ; 
+    bool quiterequeste = false ; 
+    bool showroom = true ; 
+
+    // sselecting starting room 
+    bool startchoose = false ; 
+    while(!startchoose) {
+        cout << "choose your starting room and floor such as 5 2" ; 
+
+        if(!cin.getline(line , MAX_LINE_LEN)) {
+
+            if(cin.eof()) { // empty input 
+                cout << "YOu entered nothing" << endl ; 
+                return ; 
+            }
+
+            cin.clear() ; // clearing input buffer 
+            cin.ignore(1000 , '\n') ; 
+            line[0] = '\0' ; 
+        }
+
+        int startfloor = 0 , startroom = 0 ; 
+        char extra ; 
+
+        // validating room and floor and is there any extra char in input or not
+        istringstream input(line) ; 
+        if((input >> startfloor >> startroom) && !(input >> extra) && validateStartingRoom(startfloor , startroom , horizontalconn)) {
+
+            playerfloor = startfloor ; 
+            playerroom = startroom ; 
+            startchoose = true ; 
+        } else {
+            cout << "you enter invalid room or floor , floor are 1 to 5 and room are 1 to 4" << endl ;
+        }
+    }
+
+    cout << "for seeing commads type 'help' " << endl ; 
+
+    while(!quiterequeste && !checkEndConditions(energy , time , objective)) {
+
+        renderDashboard(playerfloor , playerroom , energy , time , score , inventory , inventorycount , emergencytripsleft) ; 
+
+        // rendering room details 
+        if(showroom) {
+            renderRoomDetails(playerfloor , playerroom , roomentities , entitycount[playerfloor - 1][playerroom - 1]) ; 
+            showroom = false ; 
+        }
+
+        cout << "  " ; 
+
+        // ??? 
+        if(!cin.getline(line , MAX_LINE_LEN)) {
+
+            if(cin.eof()) {
+                break ; // end of inputing 
+            }
+            cin.clear() ; 
+            cin.ignore(1000 , '\n') ; 
+            line[0] = '\0' ; 
+        }
+
+        istringstream input(line) ; 
+        if(!(input >> setw(32 - 1) >> command))
+            continue ; // blank line 
+
+        int& roomcount = entitycount[playerfloor - 1][playerroom - 1] ; 
+
+        if(stringEquals(command , "move")) {
+        // move commad 
+            int floor = 0 , room = 0 ; 
+
+            istringstream input(line) ; 
+            string command ; 
+
+            if(input >> command >> floor >> room) {
+
+                // ???
+                if(handleMoveCommand(floor , room , playerfloor , playerroom , energy , time , horizontalconn , inventory , inventorycount , emergencytripsleft , objective[OBJ_LIFT2_ACTIVE])) {
+                    showroom = true ; 
+                }
+            } else {
+                cout << "move floor room such as 'move 5 4' " << endl ; 
+            }
+
+        } else if(stringEquals(command , "inspect")) {
+            // inspect command 
+            
+            handleInspectCommand(playerfloor , playerroom , energy , time , roomentities , roomcount , objective , score) ; 
+
+        } else if(stringEquals(command , "collect")) {
+            // collect command 
+
+            istringstream input(line) ; 
+            string command ; 
+            char item ; 
+
+            if(input >> command >> item) {
+
+                bool iscollected = handleCollectCommand(item , playerfloor , playerroom , energy , time , score , roomentities , roomcount , inventory , inventorycount , objective) ; 
+
+                if(iscollected && item == ENT_EMERGENCY_CARD) {
+
+                    emergencytripsleft = EMERGENCY_TRIPS_GRANTED ; 
+                    cout << "card grant " << EMERGENCY_TRIPS_GRANTED << " emergency trips on life 2" << endl ; 
+
+                }
+
+                if(iscollected)
+                    showroom = true ; 
+
+            } else {
+                cout << "use collect symbol such as collect < " << endl ; 
+            }
+
+        } else if(stringEquals(command , "use")) {
+            // use command 
+            char item = ' ' ; 
+            string command ; 
+            istringstream input(line) ; 
+
+            if(input >> command >> item) {
+
+                handleUseCommand(item , playerfloor , playerroom , energy , time , score , inventory , inventorycount , objective) ; 
+
+            } else {
+                cout << "input : use symbol such as use %" << endl ;
+            }
+
+        } else if(stringEquals(command , "code")) {
+            // code commad 
+
+            string code ; 
+            string command ; 
+
+            istringstream input(line) ; 
+
+            if(input >> command >> code) {
+
+                if(handleUnlockCabinetCommand(code.c_str() , playerfloor , playerroom , objective , score , roomentities , roomcount)) {
+
+                    applyResourceDelta(energy , time , COST_ITEM_USE_ENERGY , COST_ITEM_USE_TIME) ; 
+                }
+
+            } else {
+                cout << "input : code digits such as code 427" << endl ; 
+            }
+
+        } else if(stringEquals(command , "look")) {
+            // look commad 
+            renderRoomDetails(playerfloor , playerroom , roomentities , roomcount) ; 
+
+        } else if(stringEquals(command , "map")) {
+            // map commad 
+            renderAsciiBuilding(playerfloor , playerroom) ; 
+
+        } else if(stringEquals(command , "goals")) {
+            // goals coomand 
+            renderObjectivesChecklist(objective) ; 
+
+        } else if(stringEquals(command , "save")) {
+
+            if(saveGameStateToFile("./out/savegame.txt" , playerfloor , playerroom , energy , time , score , inventory , inventorycount , objective , emergencytripsleft , roomentities , entitycount)) {
+                cout << "game saved " << endl ;
+            } else {
+                cout << "con't save the game " << endl ; 
+            }
+
+        } else if(stringEquals(command , "load")) {
+
+            if(loadGameStateFromFile("./out/savegame.txt" , playerfloor , playerroom , energy , time , score , inventory , inventorycount , objective , emergencytripsleft , roomentities , entitycount)) {
+                cout << "game loaded" << endl ;
+                showroom = true ;  
+            } else {
+                cout << "con't lot saved game" << endl ;
+            }
+
+        } else if(stringEquals(command , "quit")) {
+
+            quiterequeste = true ; 
+
+        } else if(stringEquals(command , "help")) {
+
+            cout << "Commands:" << endl ;
+            cout << " move floor room --> go to a connected room such as move 3 2) " << endl ; 
+            cout << " inspect --> search the room reveal clue digits " << endl ;
+            cout << " collect symbol --> pick up an item such as collect < " << endl ;
+            cout << " use symbol --> use an item you carry (example: use %)" << endl ; 
+            cout << " code digits --> try a code on the cabinet such code 427 " << endl ; 
+            cout << " look , map , goals --> show room items, building map, objectives" << endl ; 
+            cout << " save | load --> save or resume the game "<< endl ; 
+            cout << " help | quit" << endl ;
+
+        } else {
+
+            cout << "invaild command, type 'help' to see appropreate commands" << endl ;
+        }
+    }
+
+    bool iswon = objective[OBJ_MISSION_WON] ; 
+    if(!iswon) {
+        objective[OBJ_MISSION_FAILED] = true ; 
+    }
+
+    cout << endl << endl << endl ; 
+    if(iswon) {
+        cout << "mission completed " << endl ; 
+    } else if(energy <= 0) {
+        cout << "mission failed : you ran out of energy" << endl ;
+    } else if(time <= 0) {
+        cout << "mission failed : you ran out of time" << endl ;
+    } else {
+        cout << "mission abandoned" << endl ; 
+    } 
+
+    cout << "final score : " << score << endl ; 
+    cout << endl  ; 
+
+    writeGameSummaryReport("./out/game_summary.txt" , score , energy , time , objective , iswon)  ; 
+}
+
 

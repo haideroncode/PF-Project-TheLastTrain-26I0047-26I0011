@@ -48,18 +48,21 @@ bool removeItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , c
             break ; 
         }
 
-        if(pos == -1)
-            return false ; 
+        i++ ;
+    }
 
-        for(int i = pos ; i < inventoryCount - 1 ; i++) {
-            inventory[i] = inventory[i + 1] ; 
-        }
+    if(pos == -1)
+        return false ; 
 
+    i = pos ; 
+
+    while(i < inventoryCount - 1) {
+        inventory[i] = inventory[i + 1] ; 
         i++ ; 
     }
 
-       inventory[inventoryCount - 1] = ENT_NONE ; 
-        inventoryCount-- ; 
+    inventory[inventoryCount - 1] = ENT_NONE ; 
+    inventoryCount-- ; 
 
     return true ; 
 }
