@@ -36,7 +36,8 @@ void renderRoomDetails(int floor, int room,
 
     for (int i = 0; i < entityCount; i++)
     {
-        cout << getEntityName(roomEntities[floor][room][i]) << endl;
+        // fixed 
+        cout << getEntityName(roomEntities[floor - 1][room - 1][i]) << endl;
     }
 }
 void renderAsciiBuilding(int playerFloor, int playerRoom)
