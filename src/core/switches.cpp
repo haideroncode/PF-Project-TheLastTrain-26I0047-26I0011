@@ -6,6 +6,7 @@
 
 static const char* cabinet_code = "427" ; 
 // can use lift between either direction is allowed.
+// Lift 1 only works from 1->2 and 2->1
 bool canUseLift1(int fromfloor, int tofloor) {
 
     bool a = fromfloor == 1 && tofloor == 2;
@@ -14,7 +15,7 @@ bool canUseLift1(int fromfloor, int tofloor) {
     return a || b;
 }
 
-
+// Lift 2 only works between floors 2, 4, and 5, and requires either the lift to be operational or emergency trips left.
 bool canUseLift2(int fromfloor , int tofloor , bool lift2operational , int emergencytripsleft) {
 
     bool isSourceFloorAccessible = (fromfloor == 2 || fromfloor == 4 || fromfloor == 5) ; 
@@ -29,12 +30,12 @@ bool canUseLift2(int fromfloor , int tofloor , bool lift2operational , int emerg
     return useLift2 ; 
 }
 
-
+// check whether floor 3 door can be unlocked with the master key in the inventory
 bool unlockFloor3Door(const char inventory[MAX_INVENTORY_CAPACITY] , int inventorycount) {
 
-    bool hasmaterkey = hasItem(inventory , inventorycount , ENT_MASTER_KEY) ; 
+    bool hasmasterkey = hasItem(inventory , inventorycount , ENT_MASTER_KEY) ; 
 
-    return hasmaterkey ; 
+    return hasmasterkey ; 
 }
 
 void updateLift2Status(bool objectives[NUM_OBJECTIVES]) {

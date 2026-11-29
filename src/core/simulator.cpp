@@ -76,7 +76,7 @@ bool handleMoveCommand(int targetfloor, int targetroom, int& currentfloor, int& 
 
         // why player is not able to reach
         if(conntype == CONN_LOCKED_DOOR) {
-            cout << "door is locked. you need the maste key." << endl;
+            cout << "door is locked. you need the master key." << endl;
         } else {
             cout << "lift 2 is not working , insall the Fuse get the lift pass , or use an emergency trip.\n";
         }
@@ -714,23 +714,28 @@ void runSimulation(int& playerfloor, int& playerroom, int& energy, int& time, in
         }
     }
 
-    bool iswon = objective[OBJ_MISSION_WON];
+        bool iswon = objective[OBJ_MISSION_WON];
+
     if(!iswon) {
         objective[OBJ_MISSION_FAILED] = true;
     }
 
     cout << endl << endl << endl;
+
     if(iswon) {
-        cout << "mission completed " << endl;
+        cout << "====================================" << endl;
+        cout << "       CONGRATULATIONS!" << endl;
+        cout << "          YOU WIN!" << endl;
+        cout << "====================================" << endl;
     } else if(energy <= 0) {
-        cout << "mission failed : you ran out of energy" << endl;
+        cout << "MISSION FAILED: You ran out of energy." << endl;
     } else if(time <= 0) {
-        cout << "mission failed : you ran out of time" << endl;
+        cout << "MISSION FAILED: You ran out of time." << endl;
     } else {
-        cout << "mission abandoned" << endl;
+        cout << "MISSION ABANDONED." << endl;
     }
 
-    cout << "final score : " << score << endl;
+    cout << "Final Score: " << score << endl;
     cout << endl;
 
     writeGameSummaryReport("./out/game_summary.txt", score, energy, time, objective, iswon);

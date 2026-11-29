@@ -70,6 +70,7 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
 
     while (getline(file, line))
     {
+        
         size_t position = line.find(currentRoom);
 
         if (position != string::npos)
@@ -77,7 +78,7 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
             // marking the current room on the map
             if (position > 0 && line[position - 1] == ' ')
             {
-                line[position - 1] = '>';
+                line.replace(position, currentRoom.length(), "[YOU]");
                 found = true;
             }
         }

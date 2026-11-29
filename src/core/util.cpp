@@ -2,6 +2,7 @@
 #include<iostream>
 #include<cstdlib>
 using namespace std;
+// Forces val to stay within a specified range (minVal to maxVal).
 int clampInt(int val, int minVal, int maxVal){
     if (val < minVal) return minVal;
     else if (val > maxVal) return maxVal;
@@ -19,7 +20,7 @@ while (a[i] != '\0' && b[i] != '\0')
     }
     
 }
-
+// Whether both have same length and all characters are equal 
 return (a[i] == '\0' && b[i] == '\0');
 }
 
