@@ -23,5 +23,9 @@ bool loadGameStateFromFile(const char* filename,
 void writeGameSummaryReport(const char* filename,
                             int score, int remainingEnergy, int remainingTime,
                             const bool objectives[NUM_OBJECTIVES], bool victory);
+                  
+                  
+void appendSessionAudit(const char* filename,
+                        const char auditLog[MAX_AUDIT_ENTRIES][MAX_LINE_LEN], int auditCount);
 
 #endif // LOGGER_H

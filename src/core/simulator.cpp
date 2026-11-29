@@ -8,6 +8,7 @@
 #include <iostream>
 #include <sstream>
 #include <iomanip>
+#include <cstdio> 
 #include <string>
 
 using namespace std;
@@ -556,7 +557,14 @@ void runSimulation(int& playerfloor, int& playerroom, int& energy, int& time, in
         }
     }
 
+    // one row for each command 
     cout << "for seeing commads type 'help' " << endl;
+    char auditlog[MAX_AUDIT_ENTRIES][MAX_LINE_LEN] ;
+    int auditcount = 0 ;
+
+    // first row is starting room 
+    snprintf(auditlog[0] , MAX_LINE_LEN , "  0. %-14s -> F%d-R%d  E=%3d  T=%3d  S=%3d" , "start" , playerfloor , playerroom , energy , time , score) ;
+    auditcount++ ;
 
     while(!quiterequeste && !checkEndConditions(energy, time, objective)) {
 
@@ -580,6 +588,8 @@ void runSimulation(int& playerfloor, int& playerroom, int& energy, int& time, in
             cin.ignore(1000, '\n');
             line[0] = '\0';
         }
+
+        trimWhitespace(line) ; // removes spaces and \r
 
         istringstream input(line);
         if(!(input >> setw(32 - 1) >> command))
@@ -716,7 +726,15 @@ void runSimulation(int& playerfloor, int& playerroom, int& energy, int& time, in
 
         } else {
 
-            cout << "invaild command, type 'help' to see appropreate commands" << endl;
+            cout << "invaild command, type 'help' to see appropreate commands" << endl ;
+
+            if(auditcount < MAX_AUDIT_ENTRIES) {
+
+            snprintf(auditlog[auditcount] , MAX_LINE_LEN , "%3d. %-14.40s -> F%d-R%d  E=%3d  T=%3d  S=%3d" , auditcount , line , playerfloor , playerroom , energy , time , score) ;
+
+            auditcount++ ;
+
+            }
         }
     }
 
@@ -742,9 +760,15 @@ void runSimulation(int& playerfloor, int& playerroom, int& energy, int& time, in
 
     // summary is written only when game ends not for quite
     if(iswon || isfailed) {
+
         writeGameSummaryReport("./out/game_summary.txt" , score , energy , time , objective , iswon)  ; 
+
+        appendSessionAudit("./out/game_summary.txt" , auditlog , auditcount) ; 
+
     } else {
+
         cout << "game abandoned , summary file not written" << endl ; 
+        
     }
     
 }

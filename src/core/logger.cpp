@@ -232,3 +232,25 @@ roomEntities[f][r][e] = tarent[f][r][e];
 return true;
 
 }
+
+
+void appendSessionAudit(const char* filename , const char auditlog[MAX_AUDIT_ENTRIES][MAX_LINE_LEN] , int auditcount) {
+
+    ofstream file(filename , ios::app) ; // adding at the end 
+
+    if(!file.is_open()) {
+        cout << "could not open summary file for the audit" << endl ;
+        return ; 
+    }
+
+    file << "\nSESSION AUDIT (" << auditcount << " entires)" << endl ; 
+    file << " # command  ---> room energy time score" << endl ; 
+
+    for(int i = 0 ; i < auditcount ; i++) {
+        file << auditlog[i] << endl ; 
+    }
+
+    if(auditcount == MAX_AUDIT_ENTRIES) {
+        file << "(audit full, later commands not recorded)" << endl;    
+    }
+}

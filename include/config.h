@@ -57,6 +57,7 @@ const int SCORE_MISSION_VICTORY     = 100;
 
 const int MAX_SCORE = 520 ; 
 
-const int EMERGENCY_TRIPS_GRANTED = 3 ; 
+const int EMERGENCY_TRIPS_GRANTED = 3 ;
+const int MAX_AUDIT_ENTRIES = 200 ; 
 
 #endif // CONFIG_H
