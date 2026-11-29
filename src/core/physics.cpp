@@ -37,31 +37,32 @@ bool addItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , char
     return true ; 
 }
 
-bool removeItem(char inventory[MAX_INVENTORY_CAPACITY] , int& inventoryCount , char itemSymbol) {
+bool removeItem(char inventory[MAX_INVENTORY_CAPACITY],
+                int& inventoryCount, char itemSymbol)
+{
+    int pos = -1;
 
-    int pos = -1 ; 
-    int i = 0 ; 
-    while(i < inventoryCount) {
-
-        if(inventory[i] == itemSymbol) {
-            pos = i ; 
-            break ; 
+    for(int i = 0; i < inventoryCount; i++)
+    {
+        if(inventory[i] == itemSymbol)
+        {
+            pos = i;
+            break;
         }
-
-        if(pos == -1)
-            return false ; 
-
-        for(int i = pos ; i < inventoryCount - 1 ; i++) {
-            inventory[i] = inventory[i + 1] ; 
-        }
-
-        i++ ; 
     }
 
-       inventory[inventoryCount - 1] = ENT_NONE ; 
-        inventoryCount-- ; 
+    if(pos == -1)
+        return false;
 
-    return true ; 
+    for(int i = pos; i < inventoryCount - 1; i++)
+    {
+        inventory[i] = inventory[i + 1];
+    }
+
+    inventory[inventoryCount - 1] = ENT_NONE;
+    inventoryCount--;
+
+    return true;
 }
 
 bool isDirectlyConnected(int fromF , int fromR , int toF , int toR , const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1] , char& outConnType) {
