@@ -1,0 +1,16 @@
+9 7
+hey
+3 3
+4 2
+dance
+move
+move 1 5
+move 4 3
+collect ~
+collect ^
+use %
+code 753
+look
+map
+goals
+quit

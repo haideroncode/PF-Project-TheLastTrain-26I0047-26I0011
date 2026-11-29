@@ -1,0 +1,9 @@
+4 2
+collect %
+collect $
+move 4 1
+use %
+move 5 1
+inspect
+save
+quit

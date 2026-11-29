@@ -1,0 +1,11 @@
+# build outputs
+last_train
+last_train.exe
+*.o
+*.obj
+build/
+
+# editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db

@@ -2,7 +2,10 @@
 #include "util.h"
 #include "level.h"
 #include <iostream>
+#include <fstream>
+#include <string>
 using namespace std;
+
 void renderDashboard(int playerFloor, int playerRoom, int energy, int time, int score,
                      const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
                      int emergencyTripsLeft)
@@ -22,6 +25,7 @@ void renderDashboard(int playerFloor, int playerRoom, int energy, int time, int 
     }
     cout << endl;
 }
+
 void renderRoomDetails(int floor, int room,
                        const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                        int entityCount)
@@ -42,31 +46,76 @@ void renderRoomDetails(int floor, int room,
         shown++ ; 
     }
 
+<<<<<<< HEAD
     if(shown == 0) {
         cout << "Nothing is visible here , try 'inspect'. " << endl ; 
+=======
+    for (int i = 0; i < entityCount; i++)
+    {
+        // fixed
+        cout << getEntityName(roomEntities[floor - 1][room - 1][i]) << endl;
+>>>>>>> 78ca07a766797ec1df822c5034ff8a7f6f12e582
     }
 
 }
+
 void renderAsciiBuilding(int playerFloor, int playerRoom)
 {
     cout << "\t\t------BUILDING MAP------" << endl;
-    for (int floors = 0; floors < NUM_FLOORS; floors++)
+
+    if(playerFloor < 1 || playerFloor > NUM_FLOORS ||
+       playerRoom < 1 || playerRoom > ROOMS_PER_FLOOR)
     {
-        cout << "Floor " << floors + 1 << ": ";
-        for (int rooms = 0; rooms < ROOMS_PER_FLOOR; rooms++)
+        cout << "Invalid current location." << endl;
+        return;
+    }
+
+    ifstream file("./data/building.txt");
+
+    if (!file)
+    {
+        cout << "Unable to open building.txt" << endl;
+        return;
+    }
+
+    string line;
+    string currentRoom = "F" + to_string(playerFloor) + "-R" + to_string(playerRoom);
+    bool found = false;
+
+    while (getline(file, line))
+    {
+        size_t position = line.find(currentRoom);
+
+        if (position != string::npos)
         {
+<<<<<<< HEAD
             if (floors + 1 == playerFloor && rooms + 1 == playerRoom)
+=======
+            // marking the current room on the map
+            if (position > 0 && line[position - 1] == ' ')
+>>>>>>> 78ca07a766797ec1df822c5034ff8a7f6f12e582
             {
-                cout << "[YOU] ";
-            }
-            else
-            {
-                cout << rooms + 1 << " ";
+                line[position - 1] = '>';
+                found = true;
             }
         }
-        cout << endl;
+
+        cout << line << endl;
+    }
+
+    file.close();
+
+    if (found)
+    {
+        cout << "> = YOUR CURRENT LOCATION" << endl;
+    }
+    else
+    {
+        cout << "Current Location: Floor " << playerFloor
+             << " Room " << playerRoom << endl;
     }
 }
+
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES])
 {
     const char* objectiveNames[NUM_OBJECTIVES] = {
@@ -87,6 +136,7 @@ void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES])
         "Mission Won",
         "Mission Failed"
     };
+
     cout << "\t\t------MISSION OBJECTIVES------" << endl;
     for (int i = 0; i < NUM_OBJECTIVES; i++)
     {
