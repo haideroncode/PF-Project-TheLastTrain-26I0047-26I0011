@@ -5,16 +5,13 @@
 // Door lock mechanics, lifts, and cabinet verification without structures
 
 static const char* cabinet_code = "427" ; 
+// can use lift between either direction is allowed.
+bool canUseLift1(int fromfloor, int tofloor) {
 
-bool canUseLift1(int fromfloor , int tofloor) {
+    bool a = fromfloor == 1 && tofloor == 2;
+    bool b = fromfloor == 2 && tofloor == 1;
 
-    bool a = fromfloor == 1 && tofloor == 2 ; 
-    bool b = fromfloor == 2 && tofloor == 1 ; 
-
-    if(a && b) 
-        return true ;
-    else 
-        return false ; 
+    return a || b;
 }
 
 
