@@ -46,15 +46,8 @@ void renderRoomDetails(int floor, int room,
         shown++ ; 
     }
 
-<<<<<<< HEAD
     if(shown == 0) {
         cout << "Nothing is visible here , try 'inspect'. " << endl ; 
-=======
-    for (int i = 0; i < entityCount; i++)
-    {
-        // fixed
-        cout << getEntityName(roomEntities[floor - 1][room - 1][i]) << endl;
->>>>>>> 78ca07a766797ec1df822c5034ff8a7f6f12e582
     }
 
 }
@@ -88,12 +81,8 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
 
         if (position != string::npos)
         {
-<<<<<<< HEAD
-            if (floors + 1 == playerFloor && rooms + 1 == playerRoom)
-=======
             // marking the current room on the map
             if (position > 0 && line[position - 1] == ' ')
->>>>>>> 78ca07a766797ec1df822c5034ff8a7f6f12e582
             {
                 line[position - 1] = '>';
                 found = true;

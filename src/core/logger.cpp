@@ -139,7 +139,7 @@ return false;
 }
 
 // range check so no array is used out of bounds later 
-if(tarfloor < 1 || tarenergy > MAX_ENERGY || tartime < 1 || tartime > MAX_TIME) {
+if(tarfloor < 1 || tarfloor > NUM_FLOORS || tarroom < 1 || tarroom > ROOMS_PER_FLOOR) {
     return false ; 
 }
 

@@ -11,17 +11,7 @@ bool canUseLift1(int fromfloor, int tofloor) {
     bool a = fromfloor == 1 && tofloor == 2;
     bool b = fromfloor == 2 && tofloor == 1;
 
-<<<<<<< HEAD
-    bool a = fromfloor == 1 && tofloor == 2 ; 
-    bool b = fromfloor == 2 && tofloor == 1 ; 
-
-    if(a || b) 
-        return true ;
-    else 
-        return false ; 
-=======
     return a || b;
->>>>>>> 78ca07a766797ec1df822c5034ff8a7f6f12e582
 }
 
 

@@ -58,7 +58,6 @@ static void getmovecost(char conntype, int& deltaenergy, int& deltatime) {
 
 bool handleMoveCommand(int targetfloor, int targetroom, int& currentfloor, int& currentroom, int& energy, int& time, const char horizontalconn[NUM_FLOORS][ROOMS_PER_FLOOR - 1], const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount, int& emergenytripleft, bool lift2operational) {
 
-<<<<<<< HEAD
     // reject rooms that are outside the building 
     if(targetfloor < 1 || targetfloor > NUM_FLOORS || targetroom < 1 || targetroom > ROOMS_PER_FLOOR) {
         cout << "Invalid room.Floors are 1 to 5 and rooms are 1 to 4" << endl ; 
@@ -66,9 +65,6 @@ bool handleMoveCommand(int targetfloor, int targetroom, int& currentfloor, int& 
     }
 
     char conntype = CONN_NONE ; 
-=======
-    char conntype = CONN_NONE;
->>>>>>> 78ca07a766797ec1df822c5034ff8a7f6f12e582
 
     // no direct connection between floor's rooms
     bool hasdirectconnection = isDirectlyConnected(currentfloor, currentroom, targetfloor, targetroom, horizontalconn, conntype);
@@ -231,24 +227,10 @@ bool handleCollectCommand(char itemsymbol, int currfloor, int currroom, int& ene
         return false;
     }
 
-<<<<<<< HEAD
-    // train key is inside locked cabinet 
-    if(itemsymbol == ENT_CABINET_TRAIN_KEY && !objective[OBJ_CABINET_UNLOCKED]) {
-        cout << "cabinet is locked , enter the code first" << endl ; 
-        return false ; 
-    }
-
-    // item is already in inventory ? 
-    if(iscollectiable && hasItem(inventory , inventorycount , itemsymbol)) {
-
-        cout << "already contain this item" << endl ; 
-        return false ; 
-=======
     // Check whether the cabinet is unlocked before collecting the train key
     if(itemsymbol == ENT_CABINET_TRAIN_KEY && !objective[OBJ_CABINET_UNLOCKED]) {
         cout << "The cabinet is locked. Enter the code first." << endl;
         return false;
->>>>>>> 78ca07a766797ec1df822c5034ff8a7f6f12e582
     }
 
     // item is already in inventory ?
@@ -738,16 +720,10 @@ void runSimulation(int& playerfloor, int& playerroom, int& energy, int& time, in
         }
     }
 
-<<<<<<< HEAD
     bool iswon = objective[OBJ_MISSION_WON] ; 
     bool isfailed = !iswon && (energy <= 0 || time <= 0) ; 
     if(isfailed) {
         objective[OBJ_MISSION_FAILED] = true ; 
-=======
-    bool iswon = objective[OBJ_MISSION_WON];
-    if(!iswon) {
-        objective[OBJ_MISSION_FAILED] = true;
->>>>>>> 78ca07a766797ec1df822c5034ff8a7f6f12e582
     }
 
     cout << endl << endl << endl;
@@ -758,7 +734,6 @@ void runSimulation(int& playerfloor, int& playerroom, int& energy, int& time, in
     } else if(time <= 0) {
         cout << "mission failed : you ran out of time" << endl;
     } else {
-<<<<<<< HEAD
         cout << "mission abandoned" << endl ; 
     } 
 
@@ -773,13 +748,5 @@ void runSimulation(int& playerfloor, int& playerroom, int& energy, int& time, in
     }
     
 }
-=======
-        cout << "mission abandoned" << endl;
-    }
->>>>>>> 78ca07a766797ec1df822c5034ff8a7f6f12e582
 
-    cout << "final score : " << score << endl;
-    cout << endl;
-
-    writeGameSummaryReport("./out/game_summary.txt", score, energy, time, objective, iswon);
-}
+    

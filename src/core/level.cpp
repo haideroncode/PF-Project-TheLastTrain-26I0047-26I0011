@@ -195,12 +195,12 @@ bool loadInitialState(const char* filename , int& playerFloor , int& playerRoom 
                         objectives[OBJ_CLUE_4] = true ; 
                     }
 
-                    if(value[i] == ENT_CLUE_4) {
-                        objectives[OBJ_CLUE_4] = true ; 
+                    if(value[i] == ENT_CLUE_2) {
+                        objectives[OBJ_CLUE_2] = true ; 
                     }
 
-                    if(value[i] == ENT_CLUE_4) {
-                        objectives[OBJ_CLUE_4] = true ; 
+                    if(value[i] == ENT_CLUE_7) {
+                        objectives[OBJ_CLUE_7] = true ; 
                     }
 
                 }
